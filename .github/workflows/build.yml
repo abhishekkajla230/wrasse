@@ -1,0 +1,35 @@
+name: Build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    permissions:
+      contents: write       # publish the release
+      id-token: write       # sign the build record
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Safety tests
+        run: swift run WrasseChecks
+      - name: Build the app
+        run: ./build.sh
+      - name: Version matches the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: test "v$(cat VERSION)" = "$GITHUB_REF_NAME"
+      - name: Sign a record that this file came from this code
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with: { subject-path: dist/Wrasse.dmg }
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          { cat RELEASE_NOTES.md; printf '\nSHA-256 of Wrasse.dmg: `%s`\n' "$(shasum -a 256 dist/Wrasse.dmg | cut -d' ' -f1)"; } > notes.md
+          gh release create "$GITHUB_REF_NAME" dist/Wrasse.dmg --repo "$GITHUB_REPOSITORY" --title "Wrasse $(cat VERSION)" --notes-file notes.md

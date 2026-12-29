@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://abhishekkajla230.github.io/wrasse/sitemap.xml

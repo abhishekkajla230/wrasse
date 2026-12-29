@@ -1,0 +1,7 @@
+name: Idea
+description: Something Wrasse could do or explain better
+body:
+  - type: textarea
+    id: idea
+    attributes: { label: What would help you? }
+    validations: { required: true }

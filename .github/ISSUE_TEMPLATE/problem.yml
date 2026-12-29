@@ -1,0 +1,12 @@
+name: Something went wrong
+description: A bug, a confusing message, or something listed that shouldn't be
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened?, description: "If Wrasse listed something it shouldn't have, include its name and what Wrasse said about it." }
+    validations: { required: true }
+  - type: input
+    id: mac
+    attributes: { label: Your Mac and macOS version, placeholder: "MacBook Air M2, macOS 15.3" }
+  - type: markdown
+    attributes: { value: "This page is public. Please hide personal file names in screenshots." }
